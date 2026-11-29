@@ -918,6 +918,7 @@ class ContractExpression:
         for i, c in enumerate(self.contraction_list):
             s.append(f"\n  {i + 1}.  ")
             s.append(f"'{c[2]}'" + (f" [{c[-1]}]" if c[-1] else ""))
+        if self.kwargs:
             s.append(f"\neinsum_kwargs={self.kwargs}")
         return "".join(s)
 

@@ -208,6 +208,19 @@ def test_contract_expressions(string: str, optimize: OptimizeKind, use_blas: boo
     assert string in expr.__str__()
 
 
+def test_contract_expression_str() -> None:
+    expr = contract_expression("ab,bc,cd->ad", (2, 3), (3, 4), (4, 5))
+    lines = str(expr).splitlines()
+    assert lines[0] == repr(expr)
+    assert len(lines) == 1 + len(expr.contraction_list)
+    assert "einsum_kwargs" not in str(expr)
+
+    expr = contract_expression("ab,bc,cd->ad", (2, 3), (3, 4), (4, 5), dtype="float32")
+    lines = str(expr).splitlines()
+    assert len(lines) == 2 + len(expr.contraction_list)
+    assert lines[-1] == "einsum_kwargs={'dtype': 'float32'}"
+
+
 def test_contract_expression_interleaved_input() -> None:
     x, y, z = (np.random.randn(2, 2) for _ in "xyz")
     expected = np.einsum(x, [0, 1], y, [1, 2], z, [2, 3], [3, 0])
